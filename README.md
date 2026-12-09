@@ -40,3 +40,19 @@ is marked "Non CE Product" in the price list – please confirm its CE status wi
 Klinion Ultra Comfort nitrile examination gloves (art. 10022142, 10003702, 10003855; manufacturer Medeco B.V., CE / MDR class I).
 Photos are hot-linked from the supplier's CDN (cdn.mediq.com); `public/img/klinion-*.jpg` are placeholders shown if the link fails –
 replace them with your own photos (and the `src` in the pages) once you have permission to use supplier images.
+
+## Making "Request quotation" send the email (pick ONE)
+Check which route is active: open `https://<your-site>/api/quote` in a browser – it shows `"route": "none"` until one is set up.
+
+**A. Cloudflare Email Routing (no extra account, domain must be on Cloudflare)**
+1. Cloudflare dashboard → anmamedicals.com → Email → Email Routing → enable it, and add/verify `info@anmamedicals.com` as a destination address.
+2. In `wrangler.jsonc` add:
+   `"send_email": [{ "name": "SEND_EMAIL", "destination_address": "info@anmamedicals.com" }]`
+   and set `FROM_EMAIL` to an address on the domain, e.g. `ANMA Medicals Shop <shop@anmamedicals.com>`.
+3. Redeploy (`npx wrangler deploy`).
+
+**B. Resend**
+1. Verify anmamedicals.com at resend.com, create an API key.
+2. `npx wrangler secret put RESEND_API_KEY`, then redeploy.
+
+**C. FormSubmit fallback** – the browser tries it automatically if the Worker fails; submit one test request and click the activation link that arrives at info@anmamedicals.com.

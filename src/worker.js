@@ -1,5 +1,6 @@
 // Cloudflare Worker: serves static assets and handles POST /api/quote
-// Sends the quotation request to info@anmamedicals.com via Resend (https://resend.com).
+// Sends the quotation request to info@anmamedicals.com via Resend (RESEND_API_KEY secret)
+// or, without any third-party account, via Cloudflare Email Routing (SEND_EMAIL binding).
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -7,6 +8,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== '/api/quote') return env.ASSETS.fetch(request);
+    if (request.method === 'GET') {   // status check: open /api/quote in a browser to see which email route is active
+      return json({ ok: true, route: env.RESEND_API_KEY ? 'resend' : env.SEND_EMAIL ? 'cloudflare-email' : 'none', to: env.TO_EMAIL || null });
+    }
     if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
 
     let d;
@@ -22,7 +26,7 @@ export default {
       options: Array.isArray(i.options) ? i.options.slice(0, 6).map(o => ({ label: clip(o.label, 40), value: clip(o.value, 160) })) : []
     })) : [];
     if (!c.name || !c.phone || !/^\S+@\S+\.\S+$/.test(c.email) || !items.length) return json({ ok: false, error: 'validation' }, 400);
-    if (!env.RESEND_API_KEY) return json({ ok: false, error: 'not-configured' }, 500);
+    if (!env.RESEND_API_KEY && !env.SEND_EMAIL) return json({ ok: false, error: 'not-configured' }, 500);
 
     const now = new Date();
     const ref = 'AM-' + now.toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -39,13 +43,28 @@ export default {
     const text = `New quotation request ${ref}\n\nName: ${c.name}\nOrganisation: ${c.company}\nEmail: ${c.email}\nPhone: ${c.phone}\nAddress: ${c.address}\n\n` +
       items.map(i => `- ${i.qty}x ${i.name} (${i.id}) ${i.options.map(o => o.label + ': ' + o.value).join(', ')}`).join('\n') + `\n\nRemarks: ${c.notes}`;
 
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.FROM_EMAIL, to: [env.TO_EMAIL], reply_to: c.email,
-        subject: `Quotation request ${ref} – ${c.name}${c.company ? ' (' + c.company + ')' : ''}`, html: htmlBody, text })
-    });
-    if (!res.ok) { console.error('Resend error', res.status, await res.text()); return json({ ok: false, error: 'send' }, 502); }
+    const subject = `Quotation request ${ref} – ${c.name}${c.company ? ' (' + c.company + ')' : ''}`;
+    if (env.RESEND_API_KEY) {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: env.FROM_EMAIL, to: [env.TO_EMAIL], reply_to: c.email, subject, html: htmlBody, text })
+      });
+      if (!res.ok) { console.error('Resend error', res.status, await res.text()); return json({ ok: false, error: 'send' }, 502); }
+    } else {
+      // Cloudflare Email Routing (send_email binding): no third-party account needed
+      try {
+        const { EmailMessage } = await import('cloudflare:email');
+        const b64 = str => { const bytes = new TextEncoder().encode(str); let bin = ''; bytes.forEach(x => bin += String.fromCharCode(x)); return btoa(bin); };
+        const wrap = str => str.replace(/(.{76})/g, '$1\r\n');
+        const fromAddr = (String(env.FROM_EMAIL || '').match(/<([^>]+)>/) || [null, env.FROM_EMAIL])[1];
+        const raw = ['From: ANMA Medicals Shop <' + fromAddr + '>', 'To: ' + env.TO_EMAIL, 'Reply-To: ' + c.email.replace(/[\r\n]/g, ''),
+          'Subject: =?UTF-8?B?' + b64(subject.replace(/[\r\n]/g, ' ')) + '?=', 'Date: ' + now.toUTCString(),
+          'Message-ID: <' + crypto.randomUUID() + '@anmamedicals.com>', 'MIME-Version: 1.0',
+          'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', wrap(b64(text))].join('\r\n');
+        await env.SEND_EMAIL.send(new EmailMessage(fromAddr, env.TO_EMAIL, raw));
+      } catch (err) { console.error('Cloudflare email error', String(err)); return json({ ok: false, error: 'send' }, 502); }
+    }
     return json({ ok: true, ref });
   }
 };
