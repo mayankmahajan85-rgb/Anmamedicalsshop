@@ -99,7 +99,7 @@ async function submitQuote(e) {
     console.error('Quote send failed:', errs);
     btn.disabled = false; btn.textContent = L.send;
     msg.className = 'err';
-    msg.innerHTML = L.errSend + ' (' + esc(errs.join(' | ')) + '). ' +
+    msg.innerHTML = L.errSend + '. ' +
       '<a class="mail-fallback" href="' + mailtoLink(payload) + '">' + L.mailInstead + '</a>';
     return;
   }

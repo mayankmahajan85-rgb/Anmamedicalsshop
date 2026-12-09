@@ -21,9 +21,8 @@ Before going live: remove the `X-Robots-Tag: noindex` line in `public/_headers` 
 `<meta name="robots" content="noindex">` tags if you want the site to appear in search engines.
 
 ## Images
-- **Tunics (Ladies / Gents):** original illustrations drawn for this shop (no third-party photos). One image per colour
-  (`public/img/meliana-<colour>.jpg`, `lens-<colour>.jpg`); choosing a colour switches the picture. Replace them with your own
-  photos using the same file names whenever you like.
+- **Tunic (Medical Garments / General Products):** `public/img/tunic-white-front.jpg` and `tunic-white-back.jpg` (1200 × 1500).
+  The product page is `product-tunic.html` in each language folder. Replace the two files to change the photos.
 - **Dental products:** product photos come from the manufacturer's catalogue (`public/img/<product>.jpg`). Please make sure you
   are allowed to use them on your own site (ask Prevest DenPro for written permission / their press-kit images).
 

@@ -1,10 +1,7 @@
 # Image guide
 
-## Tunics (Ladies / Gents)
-Original illustrations. Replace with real model photos using the same file names (portrait 4:5, at least 1200 × 1500 px, JPG):
-
-- Ladies: `public/img/meliana-white.jpg` (default), `meliana-navy.jpg`, `meliana-petrol.jpg`, `meliana-bordeaux.jpg`, `meliana-black.jpg`, `meliana-light-grey.jpg` – and copy the white one to `meliana.jpg`
-- Gents: `public/img/lens-white.jpg` (default), `lens-navy.jpg`, `lens-petrol.jpg`, `lens-anthracite.jpg`, `lens-black.jpg` – and copy the white one to `lens.jpg`
+## Tunic
+`public/img/tunic-white-front.jpg` and `tunic-white-back.jpg` (portrait 4:5, JPG). Replace with higher-resolution photos using the same names.
 
 ## Dental products
 ### Sharp photos (supplier webshop, hot-linked; local file is the fallback)
