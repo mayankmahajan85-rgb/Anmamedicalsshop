@@ -35,3 +35,8 @@ Products were added from the supplier's Declarations of Conformity (DOC_Final 21
 supplier's January-2025 price list does not mark them "Non CE Product". Items where the two documents disagree
 (e.g. Calplus, Endoseal, Zical, Fluorotop, Alvocure, Hemostal liquid) were left out. **Hemostal Gel** is in the shop but
 is marked "Non CE Product" in the price list – please confirm its CE status with the supplier before selling in the EU.
+
+## General Products (gloves)
+Klinion Ultra Comfort nitrile examination gloves (art. 10022142, 10003702, 10003855; manufacturer Medeco B.V., CE / MDR class I).
+Photos are hot-linked from the supplier's CDN (cdn.mediq.com); `public/img/klinion-*.jpg` are placeholders shown if the link fails –
+replace them with your own photos (and the `src` in the pages) once you have permission to use supplier images.
